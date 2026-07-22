@@ -8,7 +8,13 @@ function isAdmin(request: Request) {
 }
 
 export async function GET(request: Request) {
-  const key = new URL(request.url).searchParams.get("key");
+  const url = new URL(request.url);
+  if (url.searchParams.get("list") === "1") {
+    if (!isAdmin(request)) return Response.json({ error: "Không có quyền truy cập." }, { status: 403 });
+    const result = await env.ASSETS.list({ prefix: "artworks/", limit: 200 });
+    return Response.json({ assets: result.objects.map(object => ({ key: object.key, size: object.size, uploaded: object.uploaded, url: `/api/assets?key=${encodeURIComponent(object.key)}` })) });
+  }
+  const key = url.searchParams.get("key");
   if (!key) return new Response("Missing key", { status: 400 });
   const object = await env.ASSETS.get(key);
   if (!object) return new Response("Not found", { status: 404 });
@@ -17,6 +23,14 @@ export async function GET(request: Request) {
   headers.set("etag", object.httpEtag);
   headers.set("cache-control", "public, max-age=31536000, immutable");
   return new Response(object.body, { headers });
+}
+
+export async function DELETE(request: Request) {
+  if (!isAdmin(request)) return Response.json({ error: "Không có quyền xóa ảnh." }, { status: 403 });
+  const key = new URL(request.url).searchParams.get("key");
+  if (!key?.startsWith("artworks/")) return Response.json({ error: "Đường dẫn không hợp lệ." }, { status: 400 });
+  await env.ASSETS.delete(key);
+  return Response.json({ ok: true });
 }
 
 export async function POST(request: Request) {
