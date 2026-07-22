@@ -3,74 +3,118 @@
 import { useEffect, useMemo, useState } from "react";
 import { defaultData, type Artwork, type SiteData } from "./content-data";
 
-function Poster({ palette, index }: { palette: string; index: number }) {
-  return <div className={`poster poster-${palette}`} aria-label={`Tác phẩm nghệ thuật ${index}`}><span className="poster-code">MH—{String(index).padStart(2, "0")}</span><i /><b /><em /></div>;
+type CartItem = { art: Artwork; size: string; frame: string; quantity: number };
+
+function ArtVisual({ art, compact = false }: { art: Artwork; compact?: boolean }) {
+  if (art.imageUrl) return <img className="art-upload" src={art.imageUrl} alt={art.title} />;
+  return <div className={`artwork artwork-${art.palette} ${compact ? "compact" : ""}`} aria-label={art.title}><span className="art-index">MH/{String(art.id).slice(-2).padStart(2, "0")}</span><i/><b/><em/><strong>{art.palette === "night" ? "NIGHT\nBLOOM" : art.palette === "city" ? "05:42" : ""}</strong></div>;
 }
+
+function money(value: number) { return new Intl.NumberFormat("vi-VN").format(value) + "đ"; }
 
 export default function Home() {
   const [data, setData] = useState<SiteData>(defaultData);
-  const [filter, setFilter] = useState("All");
+  const [filter, setFilter] = useState("Tất cả");
+  const [search, setSearch] = useState("");
+  const [view, setView] = useState<"grid" | "list">("grid");
   const [selected, setSelected] = useState<Artwork | null>(null);
+  const [size, setSize] = useState("");
+  const [frame, setFrame] = useState("");
+  const [cart, setCart] = useState<CartItem[]>([]);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [favorites, setFavorites] = useState<number[]>([]);
   const [menu, setMenu] = useState(false);
+  const [toast, setToast] = useState("");
 
   useEffect(() => {
-    fetch("/api/content").then((r) => r.ok ? r.json() : null).then((v) => v?.data && setData(v.data)).catch(() => {});
+    fetch("/api/content").then(r => r.ok ? r.json() : null).then(v => v?.data && setData({ ...defaultData, ...v.data })).catch(() => {});
+    try { setFavorites(JSON.parse(localStorage.getItem("mh-favorites") || "[]")); setCart(JSON.parse(localStorage.getItem("mh-cart") || "[]")); } catch {}
   }, []);
 
-  useEffect(() => {
-    document.body.style.overflow = selected || menu ? "hidden" : "";
-    return () => { document.body.style.overflow = ""; };
-  }, [selected, menu]);
+  useEffect(() => { localStorage.setItem("mh-favorites", JSON.stringify(favorites)); }, [favorites]);
+  useEffect(() => { localStorage.setItem("mh-cart", JSON.stringify(cart)); }, [cart]);
+  useEffect(() => { document.body.style.overflow = selected || cartOpen || menu ? "hidden" : ""; return () => { document.body.style.overflow = ""; }; }, [selected, cartOpen, menu]);
 
-  const categories = useMemo(() => ["All", ...Array.from(new Set(data.artworks.map((a) => a.category)))], [data.artworks]);
-  const visible = filter === "All" ? data.artworks : data.artworks.filter((a) => a.category === filter);
-  const zaloLink = (art?: Artwork) => `https://zalo.me/${data.zalo}?text=${encodeURIComponent(`Xin chào ${data.designerName}, tôi muốn hỏi về ${art?.title ?? "một thiết kế"}.`)}`;
+  const published = data.artworks.filter(a => a.published !== false);
+  const categories = ["Tất cả", ...Array.from(new Set(published.map(a => a.category)))];
+  const visible = useMemo(() => published.filter(a => (filter === "Tất cả" || a.category === filter) && `${a.title} ${a.category}`.toLowerCase().includes(search.toLowerCase())), [published, filter, search]);
+  const total = cart.reduce((sum, item) => sum + item.art.numericPrice * item.quantity, 0);
+  const zaloUrl = (message: string) => `https://zalo.me/${data.zalo}?text=${encodeURIComponent(message)}`;
 
-  return (
-    <main>
-      <div className="ticker"><div>PRINTS WITH A PULSE ✦ SHIPPED ACROSS VIETNAM ✦ ORDER DIRECTLY VIA ZALO ✦ PRINTS WITH A PULSE ✦ SHIPPED ACROSS VIETNAM ✦ ORDER DIRECTLY VIA ZALO ✦</div></div>
-      <header className="nav">
-        <a href="#top" className="brand">MH<span>®</span></a>
-        <nav><a href="#works">Tác phẩm</a><a href="#about">Giới thiệu</a><a href={zaloLink()} target="_blank">Zalo ↗</a></nav>
-        <button className="menu-button" onClick={() => setMenu(true)} aria-label="Mở menu">MENU</button>
-      </header>
+  const openArt = (art: Artwork) => { setSelected(art); setSize(art.sizes?.[0] || "A3"); setFrame(art.frames?.[0] || "Không khung"); };
+  const addToCart = () => {
+    if (!selected) return;
+    setCart(prev => {
+      const i = prev.findIndex(x => x.art.id === selected.id && x.size === size && x.frame === frame);
+      if (i < 0) return [...prev, { art: selected, size, frame, quantity: 1 }];
+      return prev.map((x, n) => n === i ? { ...x, quantity: x.quantity + 1 } : x);
+    });
+    setToast(`Đã thêm “${selected.title}”`); setTimeout(() => setToast(""), 2200); setSelected(null); setCartOpen(true);
+  };
+  const toggleFav = (id: number) => setFavorites(v => v.includes(id) ? v.filter(x => x !== id) : [...v, id]);
+  const sendOrder = () => {
+    const lines = cart.map((x, i) => `${i + 1}. ${x.art.title} · ${x.size} · ${x.frame} · SL ${x.quantity}`);
+    window.open(zaloUrl(`Xin chào ${data.designerName}, mình muốn đặt:\n${lines.join("\n")}\nTạm tính: ${money(total)}\nNhờ studio tư vấn giúp mình nhé.`), "_blank");
+  };
 
-      <section className="hero" id="top">
-        <div className="hero-copy">
-          <p className="eyebrow">{data.eyebrow}</p>
-          <h1>{data.headline}</h1>
-          <p className="hero-intro">{data.intro}</p>
-          <a className="circle-cta" href="#works"><span>Xem<br/>tác phẩm</span>↓</a>
-        </div>
-        <div className="hero-art"><div className="orbit orbit-one"/><div className="orbit orbit-two"/><div className="hero-stamp">NEW<br/>DROP<br/><small>07—26</small></div></div>
-      </section>
+  return <main style={{ "--accent": data.accent } as React.CSSProperties}>
+    <div className="announcement"><span>{data.announcement}</span><span aria-hidden>{data.announcement}</span><span aria-hidden>{data.announcement}</span></div>
+    <header className="site-header">
+      <a className="wordmark" href="#top">M/H<span>STUDIO</span></a>
+      <nav><a href="#shop">SHOP</a><a href="#studio">STUDIO</a><a href="#services">SERVICES</a></nav>
+      <div className="header-actions"><button onClick={() => setSearch(search ? "" : " ")} aria-label="Tìm kiếm">⌕</button><button onClick={() => setCartOpen(true)}>BAG <sup>{cart.reduce((n, x) => n + x.quantity, 0)}</sup></button><button className="mobile-menu" onClick={() => setMenu(true)}>MENU</button></div>
+    </header>
 
-      <section className="works" id="works">
-        <div className="section-head"><h2>Selected<br/><i>Works</i></h2><p>01—{String(data.artworks.length).padStart(2, "0")}<br/>A curated archive</p></div>
-        <div className="filters" role="group" aria-label="Lọc tác phẩm">
-          {categories.map((c) => <button key={c} className={filter === c ? "active" : ""} onClick={() => setFilter(c)}>{c}</button>)}
-        </div>
-        <div className="gallery">
-          {visible.map((art, i) => (
-            <button className={`art-card ${art.featured ? "wide" : ""}`} key={art.id} onClick={() => setSelected(art)}>
-              <div className="art-frame"><Poster palette={art.palette} index={art.id}/><span className="view-bubble">XEM<br/>CHI TIẾT ↗</span></div>
-              <div className="art-meta"><div><h3>{art.title}</h3><p>{art.category} · {art.year}</p></div><strong>{art.price}</strong></div>
-            </button>
-          ))}
-        </div>
-      </section>
+    <section className="new-hero" id="top">
+      <div className="hero-number">ISSUE 01 <span>—</span> 2026</div>
+      <div className="hero-title"><h1>ART FOR<br/><em>REAL</em> ROOMS.</h1><p>{data.intro}</p></div>
+      <div className="hero-stage">
+        <button className="hero-poster hp-one" onClick={() => openArt(published[0] || defaultData.artworks[0])}><ArtVisual art={published[0] || defaultData.artworks[0]} /></button>
+        <button className="hero-poster hp-two" onClick={() => openArt(published[1] || defaultData.artworks[1])}><ArtVisual art={published[1] || defaultData.artworks[1]} /></button>
+        <button className="hero-poster hp-three" onClick={() => openArt(published[4] || defaultData.artworks[4])}><ArtVisual art={published[4] || defaultData.artworks[4]} /></button>
+        <div className="hero-seal">MADE IN<br/>SAIGON<br/><b>✦</b></div>
+      </div>
+      <div className="hero-bottom"><span>SCROLL TO COLLECT ↓</span><span>{data.location}</span></div>
+    </section>
 
-      <section className="about" id="about">
-        <p className="eyebrow">About the designer</p>
-        <div className="about-grid"><h2>Xin chào,<br/>mình là <i>Hằng.</i></h2><div><p>{data.about}</p><dl><div><dt>Studio</dt><dd>{data.location}</dd></div><div><dt>Instagram</dt><dd>{data.instagram}</dd></div><div><dt>Open for</dt><dd>Commissions & collabs</dd></div></dl></div></div>
-        <div className="manifesto">COLOR IS<br/><span>AN ATTITUDE.</span></div>
-      </section>
+    <section className="shop-section" id="shop">
+      <div className="shop-heading"><div><span className="kicker">01 / THE ARCHIVE</span><h2>Chọn một<br/><em>tín hiệu.</em></h2></div><p>{String(published.length).padStart(2, "0")} tác phẩm<br/>In giới hạn tại Việt Nam</p></div>
+      <div className="shop-tools">
+        <div className="category-tabs">{categories.map(c => <button key={c} className={filter === c ? "is-active" : ""} onClick={() => setFilter(c)}>{c}</button>)}</div>
+        <div className="tool-right"><label className={`search-box ${search !== "" ? "open" : ""}`}><span>⌕</span><input value={search.trimStart()} onChange={e => setSearch(e.target.value)} placeholder="Tìm tác phẩm..." /></label><button className={view === "grid" ? "is-active" : ""} onClick={() => setView("grid")} aria-label="Xem dạng lưới">▦</button><button className={view === "list" ? "is-active" : ""} onClick={() => setView("list")} aria-label="Xem dạng danh sách">☰</button></div>
+      </div>
+      <div className={`catalog catalog-${view}`}>
+        {visible.map((art, index) => <article className={`product-card ${art.featured ? "product-featured" : ""}`} key={art.id}>
+          <button className="product-image" onClick={() => openArt(art)}><ArtVisual art={art}/>{art.badge && <span className="badge">{art.badge}</span>}<span className="quick-view">QUICK VIEW ↗</span></button>
+          <div className="product-info"><div className="product-count">{String(index + 1).padStart(2, "0")}</div><button className="product-name" onClick={() => openArt(art)}><h3>{art.title}</h3><p>{art.category} / {art.year} / {art.edition}</p></button><strong>{art.price}</strong><button className={`heart ${favorites.includes(art.id) ? "liked" : ""}`} onClick={() => toggleFav(art.id)} aria-label="Yêu thích">{favorites.includes(art.id) ? "♥" : "♡"}</button></div>
+        </article>)}
+      </div>
+      {visible.length === 0 && <div className="empty-state"><span>404</span><p>Không tìm thấy tác phẩm phù hợp.</p><button onClick={() => { setFilter("Tất cả"); setSearch(""); }}>Xem toàn bộ archive</button></div>}
+    </section>
 
-      <section className="contact"><p>Thấy một tác phẩm hợp với bạn?</p><a href={zaloLink()} target="_blank">NHẮN ZALO <span>↗</span></a><small>Phản hồi trong ngày · Tư vấn kích thước & chất liệu miễn phí</small></section>
-      <footer><a href="#top" className="brand">MH®</a><p>© 2026 MINH HẰNG STUDIO</p><a href="/admin">ADMIN ↗</a></footer>
+    <section className="studio-section" id="studio">
+      <div className="studio-label"><span className="kicker">02 / THE STUDIO</span><span>EST. 2020</span></div>
+      <div className="studio-copy"><h2>NOT WALL<br/><em>DECOR.</em><br/>A POINT<br/>OF VIEW.</h2><div><p>{data.about}</p><a href={zaloUrl("Xin chào Hằng, mình muốn trao đổi về một dự án thiết kế riêng.")} target="_blank">BẮT ĐẦU MỘT DỰ ÁN ↗</a></div></div>
+      <div className="studio-stats"><div><b>06+</b><span>Năm thực hành<br/>thiết kế</span></div><div><b>48</b><span>Art prints<br/>đã phát hành</span></div><div><b>1:1</b><span>Tư vấn trực tiếp<br/>với designer</span></div></div>
+    </section>
 
-      {selected && <div className="modal-backdrop" onMouseDown={() => setSelected(null)} role="presentation"><div className="modal" onMouseDown={(e) => e.stopPropagation()} role="dialog" aria-modal="true" aria-labelledby="modal-title"><button className="modal-close" onClick={() => setSelected(null)} aria-label="Đóng">×</button><div className="modal-art"><Poster palette={selected.palette} index={selected.id}/></div><div className="modal-info"><p className="eyebrow">Limited art print · {selected.year}</p><h2 id="modal-title">{selected.title}</h2><p>{selected.description}</p><div className="specs"><span>Giclée print</span><span>Giấy mỹ thuật 230gsm</span><span>Có 3 kích thước</span></div><div className="modal-buy"><strong>{selected.price}</strong><a href={zaloLink(selected)} target="_blank">ĐẶT QUA ZALO ↗</a></div></div></div></div>}
-      {menu && <div className="menu-overlay"><button onClick={() => setMenu(false)} aria-label="Đóng menu">×</button>{[["Tác phẩm", "#works"], ["Giới thiệu", "#about"]].map(([label, href], i) => <a key={href} href={href} onClick={() => setMenu(false)}><small>0{i + 1}</small>{label}</a>)}<a href={zaloLink()} target="_blank"><small>03</small>Zalo ↗</a></div>}
-    </main>
-  );
+    <section className="services-section" id="services">
+      <span className="kicker">03 / WHAT I DO</span>
+      {[["01", "ART PRINTS", "Các bộ print giới hạn, được ký và đánh số."], ["02", "BRAND OBJECTS", "Key visual, packaging và vật phẩm thương hiệu."], ["03", "COMMISSIONS", "Artwork riêng cho nhà ở, hospitality và workspace."]].map(([n, title, desc]) => <div className="service-row" key={n}><span>{n}</span><h3>{title}</h3><p>{desc}</p><b>↗</b></div>)}
+    </section>
+
+    <section className="social-proof"><div className="proof-title"><span className="kicker">04 / NICE WORDS</span><h2>ON THEIR<br/><em>WALLS.</em></h2></div><div className="quote-grid">{data.testimonials.map((t, i) => <blockquote key={i}><span>“</span><p>{t.quote}</p><footer><b>{t.name}</b><small>{t.role}</small></footer></blockquote>)}</div></section>
+
+    <section className="faq-section"><div><span className="kicker">05 / GOOD TO KNOW</span><h2>FAQ.</h2></div><div>{data.faqs.map((f, i) => <details key={i}><summary><span>{String(i + 1).padStart(2, "0")}</span>{f.question}<b>＋</b></summary><p>{f.answer}</p></details>)}</div></section>
+
+    <section className="big-contact"><p>YOUR WALL CALLED.</p><a href={zaloUrl("Xin chào Minh Hằng Studio, mình muốn được tư vấn chọn art print.")} target="_blank">LET’S TALK <span>↗</span></a><div><span>{data.email}</span><span>{data.instagram}</span><span>{data.location}</span></div></section>
+    <footer className="site-footer"><a className="wordmark" href="#top">M/H<span>STUDIO</span></a><p>© 2026 · ALL WORKS RESERVED</p><div><a href={data.instagram.startsWith("http") ? data.instagram : "#studio"}>INSTAGRAM</a><a href="/admin">ADMIN</a></div></footer>
+
+    {selected && <div className="drawer-wrap" role="dialog" aria-modal="true" aria-label={`Chi tiết ${selected.title}`}><button className="drawer-scrim" onClick={() => setSelected(null)} aria-label="Đóng"/><aside className="product-drawer"><div className="drawer-top"><span>ART PRINT / {selected.year}</span><button onClick={() => setSelected(null)}>CLOSE ×</button></div><div className="drawer-visual"><ArtVisual art={selected}/>{selected.badge && <span className="badge">{selected.badge}</span>}</div><div className="drawer-content"><div className="drawer-title"><h2>{selected.title}</h2><strong>{selected.price}</strong></div><p>{selected.description}</p><div className="edition-line"><span>{selected.edition}</span><span>{selected.inStock ? "● Còn hàng" : "○ Tạm hết"}</span></div><fieldset><legend>Kích thước</legend>{selected.sizes.map(s => <button key={s} className={size === s ? "selected" : ""} onClick={() => setSize(s)}>{s}</button>)}</fieldset><fieldset><legend>Khung</legend>{selected.frames.map(f => <button key={f} className={frame === f ? "selected" : ""} onClick={() => setFrame(f)}>{f}</button>)}</fieldset><button className="add-bag" disabled={!selected.inStock} onClick={addToCart}><span>{selected.inStock ? "THÊM VÀO BAG" : "TẠM HẾT HÀNG"}</span><span>＋</span></button><a className="ask-link" href={zaloUrl(`Xin chào, mình muốn hỏi thêm về tác phẩm ${selected.title}.`)} target="_blank">HỎI DESIGNER QUA ZALO ↗</a></div></aside></div>}
+
+    {cartOpen && <div className="drawer-wrap" role="dialog" aria-modal="true" aria-label="Giỏ yêu cầu"><button className="drawer-scrim" onClick={() => setCartOpen(false)} aria-label="Đóng"/><aside className="cart-drawer"><div className="drawer-top"><span>YOUR BAG ({cart.length})</span><button onClick={() => setCartOpen(false)}>CLOSE ×</button></div>{cart.length === 0 ? <div className="cart-empty"><span>○</span><h3>Bag đang trống.</h3><p>Chọn một tác phẩm khiến bạn muốn nhìn lâu hơn.</p><button onClick={() => setCartOpen(false)}>KHÁM PHÁ ARCHIVE</button></div> : <><div className="cart-items">{cart.map((item, i) => <div className="cart-item" key={`${item.art.id}-${item.size}-${item.frame}`}><div><ArtVisual art={item.art} compact/></div><section><h3>{item.art.title}</h3><p>{item.size} · {item.frame}</p><div className="quantity"><button onClick={() => setCart(v => v.map((x,n) => n === i ? {...x, quantity: Math.max(1,x.quantity-1)} : x))}>−</button><span>{item.quantity}</span><button onClick={() => setCart(v => v.map((x,n) => n === i ? {...x, quantity:x.quantity+1} : x))}>＋</button></div></section><aside><strong>{money(item.art.numericPrice * item.quantity)}</strong><button onClick={() => setCart(v => v.filter((_,n) => n !== i))}>REMOVE</button></aside></div>)}</div><div className="cart-summary"><div><span>Tạm tính</span><strong>{money(total)}</strong></div><p>Studio sẽ xác nhận phí khung và vận chuyển trực tiếp.</p><button onClick={sendOrder}>GỬI YÊU CẦU QUA ZALO <span>↗</span></button><small>Không cần thanh toán online · Xác nhận 1:1 với designer</small></div></>}</aside></div>}
+
+    {menu && <div className="mobile-overlay"><div><a className="wordmark" href="#top">M/H<span>STUDIO</span></a><button onClick={() => setMenu(false)}>CLOSE ×</button></div>{[["01", "SHOP", "#shop"], ["02", "STUDIO", "#studio"], ["03", "SERVICES", "#services"]].map(([n, label, href]) => <a key={href} href={href} onClick={() => setMenu(false)}><small>{n}</small>{label}<span>↗</span></a>)}<p>{data.instagram}<br/>{data.email}</p></div>}
+    {toast && <div className="toast">✓ {toast}</div>}
+  </main>;
 }

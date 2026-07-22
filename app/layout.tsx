@@ -1,20 +1,23 @@
 import type { Metadata } from "next";
 import { Manrope, Playfair_Display } from "next/font/google";
+import { headers } from "next/headers";
 import "./globals.css";
 
 const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "vietnamese"] });
 const serif = Playfair_Display({ variable: "--font-serif", subsets: ["latin", "vietnamese"], style: ["normal", "italic"] });
 
-export const metadata: Metadata = {
-  title: "Minh Hằng Studio — Independent Designer",
-  description: "Poster giới hạn và thiết kế thị giác độc bản từ Sài Gòn.",
-  openGraph: {
-    title: "Minh Hằng Studio — Posters with a pulse",
-    description: "Poster giới hạn và thiết kế thị giác độc bản từ Sài Gòn.",
-    images: [{ url: "/og.png", width: 1732, height: 909, alt: "Minh Hằng Studio" }],
-  },
-  twitter: { card: "summary_large_image", images: ["/og.png"] },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const h = await headers();
+  const host = h.get("x-forwarded-host") || h.get("host") || "localhost:3000";
+  const protocol = h.get("x-forwarded-proto") || (host.startsWith("localhost") || host.startsWith("127.0.0.1") ? "http" : "https");
+  const image = `${protocol}://${host}/og-v2.png`;
+  return {
+    title: "M/H Studio — Art for real rooms",
+    description: "Art print giới hạn và thiết kế thị giác độc bản từ Sài Gòn.",
+    openGraph: { title: "M/H Studio — Art for real rooms", description: "Art print giới hạn và thiết kế thị giác độc bản từ Sài Gòn.", images: [{ url: image, width: 1732, height: 909, alt: "M/H Studio — Art for real rooms" }] },
+    twitter: { card: "summary_large_image", images: [image] },
+  };
+}
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return <html lang="vi"><body className={`${sans.variable} ${serif.variable}`}>{children}</body></html>;
