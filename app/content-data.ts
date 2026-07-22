@@ -1,11 +1,14 @@
 export type Artwork = {
   id: number;
   title: string;
+  titleEn?: string;
   category: string;
+  categoryEn?: string;
   year: string;
   price: string;
   numericPrice: number;
   description: string;
+  descriptionEn?: string;
   palette: string;
   imageUrl?: string;
   badge?: string;
@@ -17,20 +20,26 @@ export type Artwork = {
   published?: boolean;
 };
 
-export type Testimonial = { quote: string; name: string; role: string };
-export type Faq = { question: string; answer: string };
+export type Testimonial = { quote: string; quoteEn?: string; name: string; role: string; roleEn?: string };
+export type Faq = { question: string; questionEn?: string; answer: string; answerEn?: string };
 
 export type SiteData = {
   designerName: string;
   eyebrow: string;
+  eyebrowEn?: string;
   headline: string;
+  headlineEn?: string;
   intro: string;
+  introEn?: string;
   about: string;
+  aboutEn?: string;
   announcement: string;
+  announcementEn?: string;
   zalo: string;
   email: string;
   instagram: string;
   location: string;
+  locationEn?: string;
   accent: string;
   artworks: Artwork[];
   testimonials: Testimonial[];
@@ -40,14 +49,20 @@ export type SiteData = {
 export const defaultData: SiteData = {
   designerName: "Minh Hằng Studio",
   eyebrow: "Independent designer — Sài Gòn",
+  eyebrowEn: "Independent designer — Saigon",
   headline: "Objects for walls. Ideas for living.",
+  headlineEn: "Objects for walls. Ideas for living.",
   intro: "Poster giới hạn, art print và những thử nghiệm thị giác được tạo ra để biến một bức tường trống thành điểm bắt đầu của cuộc trò chuyện.",
+  introEn: "Limited posters, art prints and visual experiments made to turn an empty wall into the beginning of a conversation.",
   about: "Minh Hằng là graphic designer độc lập tại Sài Gòn. Studio làm việc ở giao điểm của màu sắc, hình học và văn hóa thị giác đương đại — với những tác phẩm đủ táo bạo để được chú ý, đủ tinh tế để sống cùng mỗi ngày.",
+  aboutEn: "Minh Hằng is an independent graphic designer in Saigon. The studio works where colour, geometry and contemporary visual culture meet — making pieces bold enough to be noticed and nuanced enough to live with every day.",
   announcement: "NEW DROP 07/26 · MIỄN PHÍ GIAO HÀNG ĐƠN TỪ 1.500.000Đ",
+  announcementEn: "NEW DROP 07/26 · FREE SHIPPING ON ORDERS OVER 1,500,000 VND",
   zalo: "84901234567",
   email: "hello@minhhang.studio",
   instagram: "@minhhang.studio",
   location: "Sài Gòn, Việt Nam",
+  locationEn: "Saigon, Vietnam",
   accent: "#d9ff36",
   artworks: [
     { id: 1, title: "Sau Cơn Mưa", category: "Abstract", year: "2026", price: "890.000đ", numericPrice: 890000, description: "Một nghiên cứu về những lớp màu ẩm, ánh sáng sau mưa và nhịp chuyển động rất chậm của thành phố.", palette: "rain", badge: "Bestseller", sizes: ["A3", "A2", "50×70"], frames: ["Không khung", "Gỗ sồi", "Đen"], edition: "Edition of 50", inStock: true, featured: true, published: true },

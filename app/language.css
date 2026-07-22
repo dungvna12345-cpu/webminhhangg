@@ -1,0 +1,11 @@
+.language-toggle{display:inline-flex;align-items:center;gap:5px;border:1px solid currentColor;border-radius:999px;padding:3px 6px;white-space:nowrap;line-height:1}
+.language-toggle button{display:block!important;border:0!important;background:transparent!important;color:inherit!important;padding:4px 3px!important;font:800 11px/1 var(--font-sans)!important;opacity:.42;cursor:pointer}
+.language-toggle button.active{opacity:1;text-decoration:underline;text-underline-offset:3px}
+.language-toggle span{font-size:9px;opacity:.35}
+.language-toggle.compact{padding:2px 5px}
+.studio-nav>div{gap:12px;align-items:center}
+.route-menu header>div,.mobile-overlay>div>div{display:flex;align-items:center;gap:14px}
+.translation-panel{margin-top:18px}
+.translation-panel .panel-title>span{font-size:11px;color:#6b6b6b}
+.translation-panel .repeat-item>b{display:block;margin:0 0 12px;font-size:14px}
+@media(max-width:900px){.site-header .language-toggle{display:inline-flex}.header-actions{display:flex;align-items:center}.header-actions .language-toggle button{display:block!important}.studio-nav>div>.language-toggle{display:inline-flex}.studio-nav>div{gap:8px}.studio-nav>div>.language-toggle button{display:block!important}.language-toggle button{font-size:10px!important}.mobile-overlay>div>div .language-toggle,.route-menu header>div .language-toggle{color:inherit}.translation-panel{margin-top:12px}}
