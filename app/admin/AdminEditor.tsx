@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { defaultData, type Artwork, type SiteData } from "../content-data";
+import { defaultData, normalizeSiteData, type Artwork, type SiteData } from "../content-data";
 
 const palettes = ["rain", "sun", "night", "flow", "city", "soft"];
 type Tab = "dashboard" | "brand" | "artworks" | "content";
@@ -17,7 +17,7 @@ export default function AdminEditor({ userName, signOut }: { userName: string; s
   const [status, setStatus] = useState("Đang đồng bộ...");
   const [uploading, setUploading] = useState<number | null>(null);
 
-  useEffect(() => { fetch("/api/content").then(r => r.json()).then(v => { if (v.data) setData({ ...defaultData, ...v.data, artworks: v.data.artworks || defaultData.artworks, testimonials: v.data.testimonials || defaultData.testimonials, faqs: v.data.faqs || defaultData.faqs }); setStatus("Mọi thay đổi đã được đồng bộ"); }).catch(() => setStatus("Đang dùng dữ liệu mẫu")); }, []);
+  useEffect(() => { fetch("/api/content").then(r => r.json()).then(v => { if (v.data) setData(normalizeSiteData(v.data)); setStatus("Mọi thay đổi đã được đồng bộ"); }).catch(() => setStatus("Đang dùng dữ liệu mẫu")); }, []);
   const setSite = <K extends keyof SiteData>(key: K, value: SiteData[K]) => setData(d => ({ ...d, [key]: value }));
   const updateArt = <K extends keyof Artwork>(id: number, key: K, value: Artwork[K]) => setData(d => ({ ...d, artworks: d.artworks.map(a => a.id === id ? { ...a, [key]: value } : a) }));
   const save = async () => { setStatus("Đang lưu..."); const r = await fetch("/api/content", { method: "PUT", headers: { "content-type": "application/json" }, body: JSON.stringify(data) }); const result = await r.json().catch(() => ({})); setStatus(r.ok ? "Đã xuất bản thay đổi ✓" : result.error || "Không thể lưu"); };

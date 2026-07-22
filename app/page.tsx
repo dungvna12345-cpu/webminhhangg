@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { defaultData, type Artwork, type SiteData } from "./content-data";
+import { defaultData, normalizeSiteData, type Artwork, type SiteData } from "./content-data";
 
 type CartItem = { art: Artwork; size: string; frame: string; quantity: number };
 
@@ -27,7 +27,7 @@ export default function Home() {
   const [toast, setToast] = useState("");
 
   useEffect(() => {
-    fetch("/api/content").then(r => r.ok ? r.json() : null).then(v => v?.data && setData({ ...defaultData, ...v.data })).catch(() => {});
+    fetch("/api/content").then(r => r.ok ? r.json() : null).then(v => v?.data && setData(normalizeSiteData(v.data))).catch(() => {});
     try { setFavorites(JSON.parse(localStorage.getItem("mh-favorites") || "[]")); setCart(JSON.parse(localStorage.getItem("mh-cart") || "[]")); } catch {}
   }, []);
 

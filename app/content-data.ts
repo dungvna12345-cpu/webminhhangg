@@ -68,3 +68,30 @@ export const defaultData: SiteData = {
     { question: "Có nhận thiết kế riêng không?", answer: "Có. Studio nhận commission poster, artwork cho không gian và dự án nhận diện chọn lọc." },
   ],
 };
+
+export function normalizeSiteData(value: unknown): SiteData {
+  const input = value && typeof value === "object" ? value as Partial<SiteData> : {};
+  const incomingArtworks = Array.isArray(input.artworks) ? input.artworks : defaultData.artworks;
+  const artworks = incomingArtworks.map((item, index) => {
+    const legacy = item as Partial<Artwork>;
+    const base = defaultData.artworks.find(a => a.id === legacy.id) || defaultData.artworks[index % defaultData.artworks.length];
+    const numericFromLabel = Number(String(legacy.price || base.price).replace(/\D/g, "")) || base.numericPrice;
+    return {
+      ...base,
+      ...legacy,
+      numericPrice: legacy.numericPrice ?? numericFromLabel,
+      sizes: Array.isArray(legacy.sizes) && legacy.sizes.length ? legacy.sizes : base.sizes,
+      frames: Array.isArray(legacy.frames) && legacy.frames.length ? legacy.frames : base.frames,
+      edition: legacy.edition || base.edition,
+      inStock: legacy.inStock ?? true,
+      published: legacy.published ?? true,
+    };
+  });
+  return {
+    ...defaultData,
+    ...input,
+    artworks,
+    testimonials: Array.isArray(input.testimonials) && input.testimonials.length ? input.testimonials : defaultData.testimonials,
+    faqs: Array.isArray(input.faqs) && input.faqs.length ? input.faqs : defaultData.faqs,
+  };
+}

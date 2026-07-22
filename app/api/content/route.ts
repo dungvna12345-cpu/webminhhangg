@@ -1,5 +1,5 @@
 import { env } from "cloudflare:workers";
-import { defaultData, type SiteData } from "../../content-data";
+import { defaultData, normalizeSiteData, type SiteData } from "../../content-data";
 
 async function ensureTable() {
   await env.DB.prepare("CREATE TABLE IF NOT EXISTS content (id INTEGER PRIMARY KEY, payload TEXT NOT NULL, updated_at TEXT NOT NULL)").run();
@@ -9,7 +9,7 @@ export async function GET() {
   try {
     await ensureTable();
     const row = await env.DB.prepare("SELECT payload FROM content WHERE id = ?").bind(1).first<{ payload: string }>();
-    return Response.json({ data: row ? JSON.parse(row.payload) : defaultData });
+    return Response.json({ data: normalizeSiteData(row ? JSON.parse(row.payload) : defaultData) });
   } catch {
     return Response.json({ data: defaultData });
   }
