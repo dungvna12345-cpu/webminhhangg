@@ -1,0 +1,2 @@
+import type { Artwork } from "../content-data";
+export default function ArtVisual({ art, compact=false }: { art: Artwork; compact?: boolean }) { if (art.imageUrl) return <img className="art-upload" src={art.imageUrl} alt={art.title}/>; return <div className={`artwork artwork-${art.palette} ${compact ? "compact" : ""}`}><span className="art-index">MH/{String(art.id).slice(-2).padStart(2,"0")}</span><i/><b/><em/><strong>{art.palette === "night" ? "NIGHT\nBLOOM" : art.palette === "city" ? "05:42" : ""}</strong></div> }

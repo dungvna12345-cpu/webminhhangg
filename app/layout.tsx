@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Playfair_Display } from "next/font/google";
 import { headers } from "next/headers";
+import Experience from "./components/Experience";
 import "./globals.css";
 
 const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "vietnamese"] });
@@ -20,5 +21,5 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi"><body className={`${sans.variable} ${serif.variable}`}>{children}</body></html>;
+  return <html lang="vi"><body className={`${sans.variable} ${serif.variable}`}><Experience/>{children}</body></html>;
 }
