@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Manrope, Playfair_Display } from "next/font/google";
 import { headers } from "next/headers";
 import Experience from "./components/Experience";
@@ -6,6 +6,13 @@ import "./globals.css";
 
 const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "vietnamese"] });
 const serif = Playfair_Display({ variable: "--font-serif", subsets: ["latin", "vietnamese"], style: ["normal", "italic"] });
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: "cover",
+};
 
 export async function generateMetadata(): Promise<Metadata> {
   const h = await headers();
