@@ -17,7 +17,8 @@ export async function GET() {
 
 export async function PUT(request: Request) {
   const email = request.headers.get("oai-authenticated-user-email");
-  if (!email && process.env.NODE_ENV === "production") return Response.json({ error: "Bạn cần đăng nhập để chỉnh sửa." }, { status: 401 });
+  const ownerEmail = process.env.ADMIN_EMAIL?.trim().toLowerCase();
+  if (process.env.NODE_ENV === "production" && (!email || !ownerEmail || email.toLowerCase() !== ownerEmail)) return Response.json({ error: "Bạn không có quyền chỉnh sửa." }, { status: 403 });
   try {
     const data = await request.json() as SiteData;
     if (!data.designerName?.trim() || !Array.isArray(data.artworks)) return Response.json({ error: "Dữ liệu chưa hợp lệ." }, { status: 400 });
