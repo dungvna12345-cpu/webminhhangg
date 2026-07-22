@@ -5,6 +5,7 @@ import Experience from "./components/Experience";
 import { LanguageProvider } from "./components/Language";
 import "./globals.css";
 import "./language.css";
+import "./readability.css";
 
 const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "vietnamese"] });
 const serif = Playfair_Display({ variable: "--font-serif", subsets: ["latin", "vietnamese"], style: ["normal", "italic"] });

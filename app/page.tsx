@@ -67,7 +67,7 @@ export default function Home() {
     <header className="site-header">
       <a className="wordmark" href="#top">M/H<span>STUDIO</span></a>
       <nav><a href="/shop">{t("CỬA HÀNG", "SHOP")}</a><a href="/lookbook">{t("BỘ ẢNH", "LOOKBOOK")}</a><a href="/about">{t("GIỚI THIỆU", "ABOUT")}</a><a href="/services">{t("DỊCH VỤ", "SERVICES")}</a></nav>
-      <div className="header-actions"><LanguageToggle compact/><button onClick={() => setSearch(search ? "" : " ")} aria-label={t("Tìm kiếm", "Search")}>⌕</button><button onClick={() => setCartOpen(true)}>{t("TÚI", "BAG")} <sup>{cart.reduce((n, x) => n + x.quantity, 0)}</sup></button><button className="mobile-menu" onClick={() => setMenu(true)}>MENU</button></div>
+      <div className="header-actions"><LanguageToggle compact/><button className="search-action" onClick={() => setSearch(search ? "" : " ")} aria-label={t("Tìm kiếm", "Search")}>{t("TÌM", "SEARCH")}</button><button className="bag-action" onClick={() => setCartOpen(true)}>{t("TÚI", "BAG")} <sup>{cart.reduce((n, x) => n + x.quantity, 0)}</sup></button><button className="mobile-menu" onClick={() => setMenu(true)}>MENU</button></div>
     </header>
 
     <section className="new-hero" id="top">

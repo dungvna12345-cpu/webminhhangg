@@ -1,0 +1,44 @@
+/* Larger, calmer type scale and tap targets. Loaded last to override legacy compact rules. */
+body{font-size:17px;line-height:1.6}
+.announcement,.sub-announcement{font-size:12px;line-height:1.35}
+.site-header nav a,.header-actions button,.studio-nav nav a,.studio-nav>div a,.studio-nav>div button{font-size:13px}
+.kicker,.route-code,.eyebrow{font-size:13px;line-height:1.45}
+.hero-number,.hero-bottom,.shop-heading>p,.category-tabs button,.product-name p,.product-info>strong,.service-row>span,.studio-label,.studio-stats span,.faq-section summary span,.site-footer,.route-product p,.route-product strong,.shop-control button,.shop-control input,.shop-control select,.lab-controls span,.lab-controls button,.about-statement span,.timeline article span,.service-list article>span,.service-list small,.contact-grid label span,.contact-grid aside>div>span{font-size:13px}
+.hero-title p,.studio-copy p,.service-row p,.quote-grid blockquote p,.faq-section details p,.route-product p,.shop-modal p,.contact-head>p,.lookbook-head>p,.about-route-hero>p{line-height:1.65}
+.product-name h3{font-size:23px}
+.drawer-top,.drawer-top button,.ask-link,.cart-summary p,.cart-summary small,.specs span,.drawer-content legend,.drawer-content fieldset button,.edition-line{font-size:13px}
+.language-toggle button{font-size:12px!important;min-width:25px;min-height:28px}
+
+@media(max-width:900px){
+  body{font-size:17px}
+  .announcement,.sub-announcement{min-height:38px;padding:9px 16px;font-size:11px;letter-spacing:.08em}
+  .site-header{height:78px!important;padding:0 14px!important;display:flex!important;align-items:center;justify-content:space-between;gap:10px;overflow:visible!important}
+  .site-header .wordmark{display:inline-flex!important;flex:0 0 auto;font-size:27px!important;line-height:1}
+  .site-header .wordmark span{font-size:10px}
+  .header-actions{display:flex!important;align-items:center;justify-content:flex-end;gap:5px!important;margin-left:auto}
+  .header-actions .search-action{display:none!important}
+  .header-actions .bag-action,.header-actions .mobile-menu{display:block!important;min-height:44px;padding:8px 6px!important;font-size:13px!important;font-weight:900;letter-spacing:.04em}
+  .header-actions .language-toggle{display:inline-flex!important;flex:0 0 auto;padding:2px 4px}
+  .header-actions .language-toggle button{display:block!important;font-size:11px!important;min-width:22px;min-height:34px;padding:4px 1px!important}
+  .header-actions sup{width:22px;height:22px;font-size:11px}
+  .new-hero{min-height:690px!important;padding:18px 16px 26px!important;display:block!important}
+  .hero-number{font-size:12px!important;width:100%;margin-bottom:20px}
+  .hero-title{display:block!important}
+  .hero-title h1{font-size:18vw!important;line-height:.82!important;margin:0!important}
+  .hero-title p{font-size:18px!important;line-height:1.55!important;width:100%!important;margin:24px 0 16px!important}
+  .hero-stage{height:330px!important;margin-top:4px!important}
+  .hero-bottom{font-size:11px!important;gap:18px}
+  .kicker,.route-code,.eyebrow{font-size:12px}
+  .category-tabs button,.tool-right button,.product-name p,.product-info>strong,.service-row>span,.studio-label,.studio-stats span,.faq-section summary span,.route-product p,.route-product strong,.shop-control button,.shop-control input,.shop-control select,.lab-controls span,.lab-controls button{font-size:13px!important}
+  .product-name h3{font-size:24px}
+  .service-row p,.faq-section details p,.quote-grid blockquote p{font-size:17px;line-height:1.6}
+  .drawer-top,.drawer-top button,.ask-link,.cart-summary p,.cart-summary small,.drawer-content legend,.drawer-content fieldset button,.edition-line{font-size:13px}
+}
+
+@media(max-width:380px){
+  .site-header{padding:0 10px!important;gap:6px}
+  .site-header .wordmark{font-size:24px!important}
+  .site-header .wordmark span{display:none}
+  .header-actions{gap:3px!important}
+  .header-actions .bag-action,.header-actions .mobile-menu{font-size:12px!important;padding:7px 4px!important}
+}
