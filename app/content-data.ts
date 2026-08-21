@@ -22,6 +22,9 @@ export type Artwork = {
 
 export type Testimonial = { quote: string; quoteEn?: string; name: string; role: string; roleEn?: string };
 export type Faq = { question: string; questionEn?: string; answer: string; answerEn?: string };
+export type ServiceItem = { num: string; title: string; titleEn?: string; desc: string; descEn?: string };
+export type LookbookScene = { num: string; title: string; titleEn?: string };
+export type RoomTheme = { name: string; tone: string; floor: string; isDark?: boolean };
 
 export type SiteData = {
   designerName: string;
@@ -44,6 +47,44 @@ export type SiteData = {
   artworks: Artwork[];
   testimonials: Testimonial[];
   faqs: Faq[];
+  sizePrices: { size: string; delta: number }[];
+  framePrices: { frame: string; delta: number }[];
+  heroIssue: string;
+  heroIssueEn?: string;
+  heroSeal: string;
+  heroSealEn?: string;
+  archiveKicker: string;
+  archiveKickerEn?: string;
+  studioKicker: string;
+  studioKickerEn?: string;
+  studioEst: string;
+  servicesKicker: string;
+  servicesKickerEn?: string;
+  testimonialsKicker: string;
+  testimonialsKickerEn?: string;
+  faqKicker: string;
+  faqKickerEn?: string;
+  contactHeadline: string;
+  contactHeadlineEn?: string;
+  footerCopyright: string;
+  footerCopyrightEn?: string;
+  emptyBagTitle: string;
+  emptyBagTitleEn?: string;
+  emptyBagText: string;
+  emptyBagTextEn?: string;
+  relatedKicker: string;
+  relatedKickerEn?: string;
+  cartNotice: string;
+  cartNoticeEn?: string;
+  cartSubnotice: string;
+  cartSubnoticeEn?: string;
+  zaloContactText: string;
+  zaloContactTextEn?: string;
+  projectStartText: string;
+  projectStartTextEn?: string;
+  services: ServiceItem[];
+  lookbookScenes: LookbookScene[];
+  roomThemes: RoomTheme[];
 };
 
 export const defaultData: SiteData = {
@@ -82,6 +123,68 @@ export const defaultData: SiteData = {
     { question: "Bao lâu tôi nhận được hàng?", answer: "Đơn không khung giao trong 2–4 ngày; đơn có khung cần 5–8 ngày để hoàn thiện thủ công." },
     { question: "Có nhận thiết kế riêng không?", answer: "Có. Studio nhận commission poster, artwork cho không gian và dự án nhận diện chọn lọc." },
   ],
+    sizePrices: [
+    { size: "A3", delta: 0 },
+    { size: "A2", delta: 250000 },
+    { size: "50×70", delta: 450000 },
+    { size: "70×100", delta: 800000 }
+  ],
+  framePrices: [
+    { frame: "Không khung", delta: 0 },
+    { frame: "Gỗ sồi", delta: 250000 },
+    { frame: "Đen", delta: 200000 },
+    { frame: "Trắng", delta: 200000 }
+  ],
+  heroIssue: "ISSUE 01 — 2026",
+  heroIssueEn: "ISSUE 01 — 2026",
+  heroSeal: "MADE IN\nSAIGON\n✦",
+  heroSealEn: "MADE IN\nSAIGON\n✦",
+  archiveKicker: "01 / THE ARCHIVE",
+  archiveKickerEn: "01 / THE ARCHIVE",
+  studioKicker: "02 / THE STUDIO",
+  studioKickerEn: "02 / THE STUDIO",
+  studioEst: "EST. 2020",
+  servicesKicker: "03 / WHAT I DO",
+  servicesKickerEn: "03 / WHAT I DO",
+  testimonialsKicker: "04 / NICE WORDS",
+  testimonialsKickerEn: "04 / NICE WORDS",
+  faqKicker: "05 / GOOD TO KNOW",
+  faqKickerEn: "05 / GOOD TO KNOW",
+  contactHeadline: "YOUR WALL CALLED.",
+  contactHeadlineEn: "YOUR WALL CALLED.",
+  footerCopyright: "© 2026 · ALL WORKS RESERVED",
+  footerCopyrightEn: "© 2026 · ALL WORKS RESERVED",
+  emptyBagTitle: "Bag đang trống.",
+  emptyBagTitleEn: "Your bag is empty.",
+  emptyBagText: "Chọn một tác phẩm khiến bạn muốn nhìn lâu hơn.",
+  emptyBagTextEn: "Choose an artwork that makes you want to look longer.",
+  relatedKicker: "TÁC PHẨM CÙNG BỘ",
+  relatedKickerEn: "RELATED WORKS",
+  cartNotice: "Studio sẽ xác nhận phí khung và vận chuyển trực tiếp.",
+  cartNoticeEn: "Studio will confirm frame & shipping fees directly.",
+  cartSubnotice: "Không cần thanh toán online · Xác nhận 1:1 với designer",
+  cartSubnoticeEn: "No online payment required · 1:1 confirmation with designer",
+  zaloContactText: "Xin chào Minh Hằng Studio, mình muốn được tư vấn chọn art print.",
+  zaloContactTextEn: "Hello Minh Hằng Studio, I'd like some advice on choosing an art print.",
+  projectStartText: "Xin chào Hằng, mình muốn trao đổi về một dự án thiết kế riêng.",
+  projectStartTextEn: "Hello Hằng, I'd like to discuss a custom design project.",
+  services: [
+    { num: "01", title: "ART PRINTS", desc: "Các bộ print giới hạn, được ký và đánh số.", titleEn: "ART PRINTS", descEn: "Limited print collections, signed and numbered." },
+    { num: "02", title: "BRAND OBJECTS", desc: "Key visual, packaging và vật phẩm thương hiệu.", titleEn: "BRAND OBJECTS", descEn: "Key visual, packaging, and brand collateral." },
+    { num: "03", title: "COMMISSIONS", desc: "Artwork riêng cho nhà ở, hospitality và workspace.", titleEn: "COMMISSIONS", descEn: "Custom artworks for residential, hospitality, and workspaces." }
+  ],
+  lookbookScenes: [
+    { num: "SCENE 01", title: "A quiet corner\nwith a <em>loud idea.</em>", titleEn: "A quiet corner\nwith a <em>loud idea.</em>" },
+    { num: "SCENE 02", title: "Color changes\nhow time <em>feels.</em>", titleEn: "Color changes\nhow time <em>feels.</em>" },
+    { num: "SCENE 03", title: "One print.\n<em>A whole room.</em>", titleEn: "One print.\n<em>A whole room.</em>" }
+  ],
+  roomThemes: [
+    { name: "Quiet morning", tone: "#d8d0c3", floor: "#a97752" },
+    { name: "Blue hour", tone: "#8fa5bd", floor: "#342d2a", isDark: true },
+    { name: "Soft brutalism", tone: "#c4c0b7", floor: "#77736c" },
+    { name: "Sage garden", tone: "#b2bfa6", floor: "#8f7c6e" },
+    { name: "Terracotta sunset", tone: "#c47862", floor: "#4f3c35", isDark: true }
+  ]
 };
 
 export function normalizeSiteData(value: unknown): SiteData {
@@ -108,5 +211,10 @@ export function normalizeSiteData(value: unknown): SiteData {
     artworks,
     testimonials: Array.isArray(input.testimonials) && input.testimonials.length ? input.testimonials : defaultData.testimonials,
     faqs: Array.isArray(input.faqs) && input.faqs.length ? input.faqs : defaultData.faqs,
+    sizePrices: Array.isArray(input.sizePrices) && input.sizePrices.length ? input.sizePrices : defaultData.sizePrices,
+    framePrices: Array.isArray(input.framePrices) && input.framePrices.length ? input.framePrices : defaultData.framePrices,
+    services: Array.isArray(input.services) && input.services.length ? input.services : defaultData.services,
+    lookbookScenes: Array.isArray(input.lookbookScenes) && input.lookbookScenes.length ? input.lookbookScenes : defaultData.lookbookScenes,
+    roomThemes: Array.isArray(input.roomThemes) && input.roomThemes.length ? input.roomThemes : defaultData.roomThemes,
   };
 }

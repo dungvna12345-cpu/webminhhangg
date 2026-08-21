@@ -6,6 +6,7 @@ import { LanguageProvider } from "./components/Language";
 import "./globals.css";
 import "./language.css";
 import "./readability.css";
+import ClientWowLayer from "./components/ClientWowLayer";
 
 const sans = Manrope({ variable: "--font-sans", subsets: ["latin", "vietnamese"] });
 const serif = Playfair_Display({ variable: "--font-serif", subsets: ["latin", "vietnamese"], style: ["normal", "italic"] });
@@ -31,5 +32,21 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
-  return <html lang="vi"><body className={`${sans.variable} ${serif.variable}`}><LanguageProvider><Experience/>{children}</LanguageProvider></body></html>;
+  return (
+    <html lang="vi">
+      <body className={`${sans.variable} ${serif.variable}`}>
+        <LanguageProvider>
+          <Experience />
+          <ClientWowLayer />
+          <div className="aurora-container">
+            <div className="aurora-blob blob-primary" />
+            <div className="aurora-blob blob-secondary" />
+            <div className="aurora-blob blob-tertiary" />
+          </div>
+          {children}
+        </LanguageProvider>
+      </body>
+    </html>
+  );
 }
+
